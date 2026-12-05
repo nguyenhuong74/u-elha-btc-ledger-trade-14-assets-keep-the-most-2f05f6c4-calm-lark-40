@@ -142,9 +142,16 @@ class TrendBot {
     ) {
       return HOLD;
     }
-    const s = this.stateFor(asset);
+    // Only the three assets this bot trades: an unexpected symbol (the
+    // BTC reference line included) must never open a position.
+    if (!(ASSETS as readonly string[]).includes(asset)) return HOLD;
     const closeBig = BigInt(close);
     const openBig = BigInt(open);
+    // A zero open would divide by zero when a buy fills at the next
+    // candle's open, and a zero close is not a price at all: hold, and
+    // do not even open state for the line.
+    if (closeBig <= 0n || openBig <= 0n) return HOLD;
+    const s = this.stateFor(asset);
     const tt = t as number;
     s.latest = closeBig;
     s.seq += 1;
